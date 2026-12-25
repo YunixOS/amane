@@ -2,7 +2,9 @@ use std::path::{Path, PathBuf};
 
 use crate::graphics::{Area, image};
 
+#[derive(Clone)]
 pub struct Image {
+    pub(crate) ready: Option<std::sync::Arc<image::Bitmap>>,
     pub(crate) path: PathBuf,
     pub(crate) fit: Fit,
 
@@ -26,10 +28,21 @@ pub enum Fit {
 }
 
 impl Image {
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+
+    /// Prepare a small copy synchronously on a worker before the grid opens.
+    pub fn preload_thumbnail(path: &Path, width: u32, height: u32) {
+        image::preload_thumbnail(path, width, height);
+    }
+
     pub fn cover(path: impl Into<PathBuf>) -> Self {
         Self {
             path: path.into(),
             fit: Fit::Cover,
+            ready: None,
             thumbnail: None,
             blur: 0,
         }
@@ -39,6 +52,7 @@ impl Image {
         Self {
             path: path.into(),
             fit: Fit::Contain,
+            ready: None,
             thumbnail: None,
             blur: 0,
         }
@@ -48,6 +62,7 @@ impl Image {
         Self {
             path: path.into(),
             fit: Fit::Stretch,
+            ready: None,
             thumbnail: None,
             blur: 0,
         }

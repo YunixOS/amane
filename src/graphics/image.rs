@@ -89,6 +89,18 @@ pub fn load(path: &Path, cover: Option<(u32, u32)>, blur: u32) -> Option<Arc<Bit
     None
 }
 
+pub fn preload_thumbnail(path: &Path, width: u32, height: u32) {
+    let key = (path.to_owned(), Some((width, height)), 0);
+    {
+        let mut loaded = LOADED.lock().unwrap_or_else(PoisonError::into_inner);
+        if loaded.contains_key(&key) {
+            return;
+        }
+        loaded.insert(key.clone(), None);
+    }
+    decode(key);
+}
+
 fn decode(key: Key) {
     let (path, cover, blur) = &key;
 

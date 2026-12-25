@@ -82,6 +82,22 @@ impl Service for Palette {
 }
 
 impl Palette {
+    /// Decode once on the caller's worker. The cover and its palette are ready
+    /// together, so no frame has to wait on the asynchronous file loader.
+    pub fn wallpaper(path: &Path, count: usize) -> Option<(Self, crate::Image)> {
+        let modified = modified_time(path);
+        let bitmap = image::read(path)?;
+        let colors = median_cut::quantize(sample::pixels(&bitmap), count);
+        if colors.is_empty() {
+            return None;
+        }
+        let mut cover = crate::Image::cover(path);
+        cover.ready = Some(std::sync::Arc::new(bitmap));
+        let palette = Self { path: Some(path.to_owned()), count, modified, colors };
+        Some((palette, cover))
+    }
+
+
     /*
      * reads the image right away, so the first frame already has its
      * colors; 16 is enough for a whole shell's theme

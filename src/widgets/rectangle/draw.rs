@@ -106,7 +106,9 @@ fn paint(rectangle: &Rectangle, renderer: &mut Renderer, area: Area, radius: Cor
 
 fn paint_image(fill: &Image, renderer: &mut Renderer, area: Area, radius: Corners) {
     // still decoding, or unreadable
-    let Some(image) = image::load(&fill.path, fill.thumbnail, fill.blur) else {
+    let Some(image) = fill.ready.clone()
+        .filter(|_| fill.thumbnail.is_none() && fill.blur == 0)
+        .or_else(|| image::load(&fill.path, fill.thumbnail, fill.blur)) else {
         return;
     };
 
@@ -170,4 +172,25 @@ pub fn reads_time(shader: &Path) -> bool {
 
         reads
     })
+}
+
+#[test]
+fn prepared_wallpaper_and_thumbnail_draw_on_the_first_frame() {
+    let path = std::env::temp_dir().join(format!("amane-ready-{}.png", std::process::id()));
+    {
+        let file = std::fs::File::create_new(&path).unwrap();
+        let mut encoder = png::Encoder::new(file, 8, 8);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.write_header().unwrap().write_image_data(&[180; 8 * 8 * 4]).unwrap();
+    }
+    let (_, cover) = crate::Palette::wallpaper(&path, 16).unwrap();
+    Image::preload_thumbnail(&path, 4, 4);
+    std::fs::remove_file(&path).unwrap();
+
+    let area = Area { x: 0., y: 0., width: 16., height: 16. };
+    for image in [cover.clone(), cover, Image::cover(path).thumbnail(4, 4)] {
+        let mut renderer = Renderer::new(1.);
+        paint_image(&image, &mut renderer, area, Corners::default());
+        assert_eq!(renderer.finish().len(), 1);
+    }
 }
