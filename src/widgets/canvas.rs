@@ -5,6 +5,7 @@ use crate::{Color, Shape, Size, Widget};
 pub struct Canvas {
     pub(crate) width: Size,
     pub(crate) height: Size,
+    rectangles: Vec<(Area, Color)>,
     pub(crate) shapes: Vec<Box<dyn Shape>>,
 }
 
@@ -18,6 +19,20 @@ impl Canvas {
     #[allow(clippy::new_ret_no_self)]
     pub fn new() -> CanvasNeedsWidth {
         CanvasNeedsWidth
+    }
+
+    // Axis-aligned runs share the GPU quad batch with surrounding labels and controls.
+    pub fn rectangles(
+        mut self,
+        color: impl Into<Color>,
+        runs: impl IntoIterator<Item = [f32; 4]>,
+    ) -> Self {
+        let color = color.into();
+        self.rectangles.extend(
+            runs.into_iter()
+                .map(|[x, y, w, h]| (Area::new(x, y, w, h), color)),
+        );
+        self
     }
 
     // later shapes draw over earlier ones
@@ -41,6 +56,7 @@ impl CanvasNeedsHeight {
         Canvas {
             width: self.width,
             height: height.into(),
+            rectangles: Vec::new(),
             shapes: Vec::new(),
         }
     }
@@ -56,6 +72,11 @@ impl Widget for Canvas {
     }
 
     fn draw(&self, renderer: &mut Renderer, area: Area) {
+        for &(mut rect, color) in &self.rectangles {
+            rect.x += area.x;
+            rect.y += area.y;
+            renderer.rectangle(rect, color, Default::default());
+        }
         for shape in &self.shapes {
             paint(shape.as_ref(), renderer, area);
         }
