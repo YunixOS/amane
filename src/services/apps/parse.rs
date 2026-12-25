@@ -44,6 +44,7 @@ pub fn read(path: &Path, icon_folders: &[Vec<PathBuf>]) -> Option<DesktopApp> {
         .map(|description| description.to_string());
 
     Some(DesktopApp {
+        desktop_file: path.to_owned(),
         name,
         exec,
         icon,
