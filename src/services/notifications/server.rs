@@ -51,7 +51,7 @@ fn notify(method: &Method) {
         body,
         actions,
         hints,
-        _timeout,
+        timeout,
     ] = method.arguments()
     else {
         method.reply(&[]);
@@ -79,6 +79,7 @@ fn notify(method: &Method) {
         resident: hints.get("resident").bool(),
 
         received: SystemTime::now(),
+        timeout: timeout.number() as i32,
     };
 
     let replaces_id = replaces_id.number() as u32;

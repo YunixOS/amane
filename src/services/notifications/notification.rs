@@ -24,6 +24,7 @@ pub struct Notification {
     // stays open after an action, until it is dismissed or the sender closes it
     pub(crate) resident: bool,
 
+    pub(crate) timeout: i32,
     pub(crate) received: SystemTime,
 }
 
@@ -47,6 +48,11 @@ pub enum Urgency {
 }
 
 impl Notification {
+    // Milliseconds. Zero means persistent, negative requests the server default.
+    pub fn timeout(&self) -> i32 {
+        self.timeout
+    }
+
     // pass this to Notifications::dismiss
     pub fn id(&self) -> u32 {
         self.id
