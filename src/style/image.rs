@@ -32,6 +32,12 @@ impl Image {
         &self.path
     }
 
+    /// Decode a small, reusable asset once. Clones share the ready pixels.
+    pub fn preload_contain(path: &Path) -> Option<Self> {
+        let mut fill = Self::contain(path);
+        fill.ready = Some(std::sync::Arc::new(image::read(path)?));
+        Some(fill)
+    }
 
     /// Prepare a small copy synchronously on a worker before the grid opens.
     pub fn preload_thumbnail(path: &Path, width: u32, height: u32) {
