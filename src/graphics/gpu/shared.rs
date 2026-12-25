@@ -68,6 +68,7 @@ pub fn clear() {
 fn open(instance: &Instance, surface: &Surface) -> Shared {
     let adapter_options = RequestAdapterOptions {
         compatible_surface: Some(surface),
+        power_preference: wgpu::PowerPreference::from_env().unwrap_or(wgpu::PowerPreference::LowPower),
         ..RequestAdapterOptions::default()
     };
 
