@@ -171,16 +171,16 @@ fn decode_png(bytes: &[u8]) -> Option<Bitmap> {
     let bitmap = Bitmap {
         width: frame.width,
         height: frame.height,
-        pixels: Arc::new(expand(&pixels, frame.color_type)),
+        pixels: Arc::new(expand(pixels, frame.color_type)),
     };
 
     Some(bitmap)
 }
 
 // fills in the channels a png left out, so every pixel is red, green, blue, alpha
-fn expand(pixels: &[u8], color_type: ColorType) -> Vec<u8> {
+fn expand(pixels: Vec<u8>, color_type: ColorType) -> Vec<u8> {
     match color_type {
-        ColorType::Rgba => pixels.to_vec(),
+        ColorType::Rgba => pixels,
 
         ColorType::Rgb => pixels
             .as_chunks::<3>()
