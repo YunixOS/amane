@@ -89,3 +89,19 @@ fn scan() -> Vec<DesktopApp> {
 
     apps
 }
+
+// Share the desktop icon search order with StatusNotifierItem hosts.
+impl Apps {
+    pub fn theme_icon(name: &str) -> Option<std::path::PathBuf> {
+        static FOLDERS: std::sync::LazyLock<Vec<Vec<std::path::PathBuf>>> =
+            std::sync::LazyLock::new(|| {
+                let mut folders = icons::read_icon_folders();
+                for root in data_dirs::find() {
+                    let fallback = root.join("icons/Adwaita");
+                    folders.push(icons::read_theme_icon_folders(&fallback));
+                }
+                folders
+            });
+        icons::look_up_icon_file(name, &FOLDERS)
+    }
+}

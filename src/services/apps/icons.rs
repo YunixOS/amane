@@ -204,7 +204,7 @@ fn parse_icon_folder_names(index_theme: &str) -> Vec<&str> {
     icon_folder_names
 }
 
-fn read_theme_icon_folders(theme: &Path) -> Vec<PathBuf> {
+pub(super) fn read_theme_icon_folders(theme: &Path) -> Vec<PathBuf> {
     let index_theme = read_index_theme(theme);
 
     let mut theme_icon_folders = Vec::new();
