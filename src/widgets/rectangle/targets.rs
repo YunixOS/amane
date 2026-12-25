@@ -37,6 +37,13 @@ impl Rectangle {
         self
     }
 
+    // Signed displacement from the press in surface coordinates. The final
+    // callback uses the last position on release or surface leave.
+    pub fn on_swipe(mut self, handler: impl Fn(f32, bool) + 'static) -> Self {
+        self.handlers.swipe = Some(Rc::new(handler));
+        self
+    }
+
     // how the pointer looks while it is over the rectangle
     pub fn cursor(mut self, cursor: Cursor) -> Self {
         self.handlers.cursor = Some(cursor);

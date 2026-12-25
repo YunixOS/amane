@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use crate::{Button, Cursor, Scroll};
 
-use super::Target;
+use super::{Target, target::SwipeHandler};
 
 #[derive(Default)]
 pub struct Pointer {
@@ -16,6 +16,7 @@ pub struct Pointer {
     hovered: Vec<usize>,
     pressed: Option<usize>,
     dragged: Option<usize>,
+    swipe: Option<(f32, SwipeHandler)>,
 }
 
 impl Pointer {
@@ -60,7 +61,8 @@ impl Pointer {
         self.pressed = None;
 
         // the release will not reach this window, so the drag ends here
-        self.dragged = None;
+        // Preserve the last measured distance when crossing an output edge.
+        self.stop_drag();
 
         self.update_hovered(Vec::new())
     }
@@ -164,17 +166,34 @@ impl Pointer {
     // drag
 
     pub fn start_drag(&mut self) -> bool {
+        // Capture the pressed card itself, not its index. Its position and
+        // even its place in the list can change while the pointer is held.
+        if let Some(handler) = self.pressed.and_then(|i| self.targets[i].handlers.swipe.clone()) {
+            self.swipe = Some((self.x, handler));
+            return self.drag();
+        }
         self.dragged = self.find_topmost(|target| target.handlers.drag.is_some());
 
         self.drag()
     }
 
     pub fn stop_drag(&mut self) {
+        if let Some((start, handler)) = self.swipe.take() {
+            handler(self.x - start, true);
+        }
         self.dragged = None;
     }
 
     // keeps reporting to the target pressed on, even after the pointer leaves it
-    pub fn drag(&self) -> bool {
+    pub fn drag(&mut self) -> bool {
+        if let Some((start, handler)) = &self.swipe {
+            let dx = self.x - start;
+            if dx.abs() >= 5. {
+                self.pressed = None;
+            }
+            handler(dx, false);
+            return true;
+        }
         let Some(index) = self.dragged else {
             return false;
         };
@@ -230,4 +249,18 @@ impl Pointer {
 
         true
     }
+}
+
+#[test]
+fn leaving_finishes_swipe_once_with_last_distance() {
+    use std::{cell::RefCell, rc::Rc};
+
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let recorded = events.clone();
+    let mut pointer = Pointer::default();
+    pointer.swipe = Some((500., Rc::new(move |dx, done| recorded.borrow_mut().push((dx, done)))));
+    pointer.move_to(630., 80.);
+    pointer.leave();
+    pointer.stop_drag();
+    assert_eq!(*events.borrow(), [(130., true)]);
 }

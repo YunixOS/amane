@@ -13,6 +13,7 @@ pub type HoverHandler = Rc<dyn Fn(bool)>;
 pub type ScrollHandler = Rc<dyn Fn(Scroll)>;
 pub type KeyHandler = Rc<dyn Fn(Key)>;
 pub type PointHandler = Rc<dyn Fn(Point)>;
+pub type SwipeHandler = Rc<dyn Fn(f32, bool)>;
 pub type DropHandler = Rc<dyn Fn(Vec<PathBuf>)>;
 
 #[derive(Clone, Default)]
@@ -21,6 +22,7 @@ pub struct Handlers {
     pub hover: Option<HoverHandler>,
     pub scroll: Option<ScrollHandler>,
     pub drag: Option<PointHandler>,
+    pub swipe: Option<SwipeHandler>,
     pub motion: Option<PointHandler>,
     pub drop: Option<DropHandler>,
 
