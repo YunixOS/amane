@@ -98,7 +98,21 @@ impl Media {
     }
 
     pub fn play_pause() {
-        send_to_active("PlayPause");
+        worker::run(|| {
+            // Publish the icon change before waiting on D-Bus. The regular
+            // position poll reconciles players that ignore the command.
+            let name = {
+                let mut media = Self::write();
+                let Some(index) = media.active else {
+                    media.quiet();
+                    return;
+                };
+                let player = &mut media.players[index];
+                player.playing = !player.playing;
+                player.name.clone()
+            };
+            mpris::send(&name, "PlayPause");
+        });
     }
 
     pub fn next() {
