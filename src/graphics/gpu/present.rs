@@ -6,7 +6,13 @@ use super::{Gpu, texture};
 
 impl Gpu {
     // false when the frame was skipped, so nothing was committed
-    pub fn draw(&mut self, commands: Vec<Command>, width: u32, height: u32) -> bool {
+    pub fn draw(
+        &mut self,
+        commands: Vec<Command>,
+        width: u32,
+        height: u32,
+        scanlines: f32,
+    ) -> bool {
         if self.config.width != width || self.config.height != height {
             self.config.width = width;
             self.config.height = height;
@@ -39,7 +45,7 @@ impl Gpu {
             &mut encoder,
             &texture::view(&canvas),
             &target,
-            [1.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, scanlines, 0.0],
         );
 
         self.keep_encoder(encoder);

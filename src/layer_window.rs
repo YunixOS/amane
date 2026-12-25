@@ -22,6 +22,7 @@ pub struct LayerWindow {
     pub(crate) namespace: &'static str,
 
     pub(crate) visible: bool,
+    pub(crate) scanlines: f32,
 
     // none means the whole window takes the pointer
     pub(crate) input_region: Option<Vec<InputArea>>,
@@ -172,6 +173,12 @@ impl LayerWindow {
         self
     }
 
+    /// Darken alternate physical rows without changing the surface alpha.
+    pub fn scanlines(mut self, strength: f32) -> Self {
+        self.scanlines = strength.clamp(0., 1.);
+        self
+    }
+
     // the name compositors match rules on, like niri's layer-rule; only read when the window opens
     pub fn namespace(mut self, namespace: &'static str) -> Self {
         self.namespace = namespace;
@@ -248,6 +255,7 @@ impl LayerWindowNeedsHeight {
             namespace: "amane",
 
             visible: true,
+            scanlines: 0.,
 
             input_region: None,
 

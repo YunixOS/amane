@@ -6,7 +6,7 @@ use crate::frame;
 use crate::graphics::Renderer;
 use crate::timing::{self, Timing};
 
-use super::surface::OpenWindow;
+use super::surface::{Content, OpenWindow};
 
 impl OpenWindow {
     // one frame: run the view, send its settings, draw it and show it
@@ -34,6 +34,10 @@ impl OpenWindow {
             return;
         }
 
+        let scanlines = match &content {
+            Content::Layer(layer) => layer.scanlines,
+            Content::Normal(_) => 0.,
+        };
         let (root, on_key) = content.into_parts();
 
         // a window without a child has nothing to show, which is a mistake but not a crash
@@ -70,7 +74,7 @@ impl OpenWindow {
 
         let drawn = Instant::now();
 
-        let presented = self.present(frame.renderer);
+        let presented = self.present(frame.renderer, scanlines);
 
         let timing = Timing {
             started,
@@ -128,7 +132,7 @@ impl OpenWindow {
      * is measured in logical pixels, the buffer in real ones, and the scale goes
      * out with the commit that presenting the frame makes
      */
-    fn present(&mut self, renderer: Renderer) -> bool {
+    fn present(&mut self, renderer: Renderer, scanlines: f32) -> bool {
         let (buffer_width, buffer_height) = match &self.fractional {
             // a buffer at the exact scale, shown back at the window's size
             Some(fractional) => {
@@ -154,7 +158,7 @@ impl OpenWindow {
         };
 
         self.gpu
-            .draw(renderer.finish(), buffer_width, buffer_height)
+            .draw(renderer.finish(), buffer_width, buffer_height, scanlines)
     }
 }
 

@@ -19,6 +19,9 @@ fn composite(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
         color = vec4<f32>(color.rgb * color.a, color.a);
     }
 
+    if settings.z > 0.0 && (u32(position.y) & 1u) == 0u {
+        color = vec4<f32>(color.rgb * (1.0 - settings.z), color.a);
+    }
     return color * settings.x;
 }
 
