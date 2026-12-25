@@ -50,6 +50,7 @@ pub struct OpenWindow {
     // both come from the last drawn view, so input matches what is on screen
     pub pointer: Pointer,
     pub on_key: Option<KeyHandler>,
+    pub on_shortcut: Option<crate::layer_window::ShortcutHandler>,
 
     // the gpu draws into the surface, so it has to go first when both are dropped
     pub gpu: Gpu,

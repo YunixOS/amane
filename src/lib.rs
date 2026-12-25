@@ -36,6 +36,7 @@ pub use input::cursor_names::{
     ResizeBottomRight, ResizeHorizontal, ResizeLeft, ResizeRight, ResizeTop, ResizeTopLeft,
     ResizeTopRight, ResizeVertical, Text, Wait,
 };
+pub use smithay_client_toolkit::seat::keyboard::{Keysym, Modifiers};
 pub use input::{Button, Cursor, Key, Point, Scroll};
 pub use ipc::{IpcCall, ipc_socket};
 pub use layer_window::{

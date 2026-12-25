@@ -35,6 +35,7 @@ impl KeyboardHandler for WaylandState {
         _: u32,
     ) {
         self.keyboard_focus = None;
+        self.modifiers = Modifiers::default();
 
         // keys stop arriving, so no text input can stay focused
         focus::clear();
@@ -63,29 +64,27 @@ impl KeyboardHandler for WaylandState {
             return;
         }
 
-        let Some(window) = self.window(&surface) else {
+        let modifiers = self.modifiers;
+        let Some(window) = self.window(&surface) else { return };
+        if let Some(handler) = &window.on_shortcut {
+            handler(event.keysym, modifiers, false, key);
+        } else if let Some(handler) = &window.on_key {
+            handler(key);
+        } else {
             return;
-        };
-
-        let Some(on_key) = &window.on_key else {
-            return;
-        };
-
-        on_key(key);
-
-        // a service the handler changed wakes its own readers, this window redraws for the rest
+        }
         self.request_frame_on(&surface);
     }
 
-    // only sent to keyboards made with key repeat, which this one is not
     fn repeat_key(
         &mut self,
         _: &Connection,
         _: &QueueHandle<Self>,
         _: &WlKeyboard,
         _: u32,
-        _: KeyEvent,
+        event: KeyEvent,
     ) {
+        self.shortcut_repeat(event);
     }
 
     fn release_key(
@@ -104,10 +103,24 @@ impl KeyboardHandler for WaylandState {
         _: &QueueHandle<Self>,
         _: &WlKeyboard,
         _: u32,
-        _: Modifiers,
+        modifiers: Modifiers,
         _: RawModifiers,
         _: u32,
     ) {
+        self.modifiers = modifiers;
+    }
+}
+
+impl WaylandState {
+    pub(super) fn shortcut_repeat(&mut self, event: KeyEvent) {
+        let Some(surface) = self.keyboard_focus.clone() else { return };
+        let modifiers = self.modifiers;
+        if let Some(window) = self.window(&surface)
+            && let Some(handler) = &window.on_shortcut
+        {
+            handler(event.keysym, modifiers, true, to_key(&event));
+            self.request_frame_on(&surface);
+        }
     }
 }
 

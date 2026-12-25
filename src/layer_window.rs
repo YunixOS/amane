@@ -3,7 +3,10 @@ use std::rc::Rc;
 use crate::input::KeyHandler;
 use crate::{Full, Key, Widget};
 
+pub(crate) type ShortcutHandler = Rc<dyn Fn(crate::Keysym, crate::Modifiers, bool, Key)>;
+
 pub struct LayerWindow {
+    pub(crate) on_shortcut: Option<ShortcutHandler>,
     pub(crate) width: WindowSize,
     pub(crate) height: WindowSize,
 
@@ -202,6 +205,16 @@ impl LayerWindow {
         self
     }
 
+    /// Receive the layout symbol, active modifiers, repeat flag and translated key.
+    /// Takes precedence over on_key, which remains press-only.
+    pub fn on_shortcut(
+        mut self,
+        handler: impl Fn(crate::Keysym, crate::Modifiers, bool, Key) + 'static,
+    ) -> Self {
+        self.on_shortcut = Some(Rc::new(handler));
+        self
+    }
+
     pub fn child(mut self, child: impl Widget + 'static) -> Self {
         self.root = Some(Box::new(child));
 
@@ -240,6 +253,7 @@ impl LayerWindowNeedsHeight {
 
             root: None,
 
+            on_shortcut: None,
             on_key: None,
         }
     }

@@ -20,6 +20,7 @@ impl OpenWindow {
             return;
         };
 
+        self.on_shortcut = window.on_shortcut.clone();
         self.update_input_region(window);
 
         // the compositor sizes lock screens itself, and never lets them hide
