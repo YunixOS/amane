@@ -18,6 +18,20 @@ pub struct ScrollArea {
 }
 
 impl ScrollArea {
+    pub fn scroll_by(id: &'static str, delta: f32) {
+        offsets::set(id, (offsets::get(id) + delta).max(0.));
+    }
+
+    /// Scroll just enough to expose a keyboard-selected row.
+    pub fn reveal(id: &'static str, top: f32, bottom: f32, viewport: f32) {
+        let offset = offsets::get(id).max(bottom - viewport).min(top);
+        offsets::set(id, offset.max(0.));
+    }
+
+    pub fn reset(id: &'static str) {
+        offsets::set(id, 0.);
+    }
+
     pub fn new(id: &'static str, child: impl Widget + 'static) -> Self {
         Self {
             id,
@@ -49,6 +63,7 @@ impl ScrollArea {
     // the child at its full size, moved up by the offset
     fn child_area(&self, area: Area) -> Area {
         let offset = offsets::get(self.id).clamp(0.0, self.farthest(area));
+        offsets::set(self.id, offset);
 
         let width = self.child.width().resolve(area.width);
         let height = self.child.height().resolve(area.height);
